@@ -1,0 +1,78 @@
+### 1. Crear un DataFrame a partir de los datos del archivo datos_meteorologicos.csv 
+provisto en esta lección.
+
+import pandas as pd
+import numpy as np
+
+ruta = "C:/Users/USUARIO/Desktop/Python/Día 8/datos_meteorologicos.csv"
+df = pd.read_csv(ruta)
+df
+
+### 2. Realizar observaciones iniciales de los datos con Pandas.
+
+df.isnull().sum()
+
+df.describe()
+
+df.info()
+
+### 3. Convertir las columnas del DataFrame en arrays de NumPy.
+
+Temperatura = df['Temperatura'].to_numpy()
+Precipitación = df['Precipitación'].to_numpy()
+Humedad = df['Humedad'].to_numpy()
+Temperatura
+
+### 4. Identificar los datos faltantes en los arrays, y reemplazarlos por el promedio de los 
+valores del respectivo array.
+
+Temp_nulos = np.isnan(Temperatura)
+Preci_nulos = np.isnan(Precipitación)
+Hume_nulos = np.isnan(Humedad)
+Temp_nulos
+
+Temperatura_avg = np.nanmean(Temperatura)
+Precipitación_avg = np.nanmean(Precipitación)
+Humedad_avg = np.nanmean(Humedad)
+Temperatura_avg
+
+Temperatura[Temp_nulos] = Temperatura_avg
+Precipitación[Preci_nulos] = Precipitación_avg
+Humedad[Hume_nulos] = Humedad_avg
+Temperatura
+
+temp_corregido = np.where(np.isnan(Temperatura), Temperatura_avg, Temperatura)
+temp_corregido #otra forma de hacerlos
+
+### 5. Realizar análisis estadísticos básicos.
+Temperatura promedio
+Temperatura_avg
+
+Total de precipitaciones
+precip_total = np.sum(Precipitación)
+precip_total
+
+Máxima humedad registrada
+max_hume = np.max(Humedad)
+max_hume
+
+##### Fecha más calurosa
+max_temp = max(Temperatura)
+max_temp
+
+indexdelafechamascalu = np.where(Temperatura == max_temp)[0][0]
+indexdelafechamascalu
+
+fechacalu = df.iloc[indexdelafechamascalu]['Fecha']
+fechacalu
+
+##### Fecha más fría
+reg_mas_fria =min(Temperatura)
+fechamasfria = df.iloc[np.where(Temperatura == reg_mas_fria)[0][0]]['Fecha']
+fechamasfria
+
+### 6. Exportar los resultados a un nuevo archivo CSV.
+resultados = pd.DataFrame({'Metricas': ['Temperatura_avg','Precipitación_avg','Humedad_avg','precip_total','max_hume','fechacalu','fechamasfria'],
+                           'valores': [Temperatura_avg,Precipitación_avg,Humedad_avg,precip_total,max_hume,fechacalu,fechamasfria]})
+
+resultados.to_csv("C:/Users/USUARIO/Desktop/Python/Día 8/resultados.csv", index = False)
